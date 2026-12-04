@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Is Good Art? Essay Rubric</title>
+<style>
+  :root{--cream:#f7f1e3;--ink:#2e2a24;--sage:#7c9a7e;--ocean:#3f6e8c;--clay:#c06a45;--sand:#e8dcc0;--gold:#d9a441;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-size:26px;line-height:1.4}
+  header{padding:28px 48px 12px;display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+  h1{margin:0;font-size:56px;letter-spacing:-1px}
+  h1 small{display:block;font-size:24px;font-weight:500;color:var(--ocean);letter-spacing:0}
+  .toggle{margin-left:auto;display:flex;gap:8px}
+  .toggle button,.tabs button{font:inherit;font-size:22px;border:3px solid var(--ocean);background:#fff;color:var(--ocean);border-radius:40px;padding:8px 22px;cursor:pointer}
+  .toggle button.on,.tabs button.on{background:var(--ocean);color:#fff}
+  .tabs{display:flex;gap:10px;padding:0 48px 16px}
+  .tabs button{border-color:var(--clay);color:var(--clay)}
+  .tabs button.on{background:var(--clay);color:#fff}
+  main{padding:0 48px 60px}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .card{background:#fff;border-radius:20px;padding:22px;cursor:pointer;border-left:10px solid var(--sage);box-shadow:0 3px 10px rgba(0,0,0,.06);transition:transform .15s}
+  .card:hover{transform:translateY(-3px)}
+  .card .pts{font-size:44px;font-weight:700;color:var(--ocean)}
+  .card .pts span{font-size:20px;font-weight:500}
+  .card h3{margin:4px 0 6px;font-size:28px}
+  .card p{margin:0;font-size:21px;color:#5a5247}
+  .card.wc{border-left-color:var(--clay)}
+  .total{margin-top:20px;font-size:24px;color:#5a5247}
+  /* detail overlay */
+  .overlay{position:fixed;inset:0;background:rgba(46,42,36,.55);display:none;align-items:center;justify-content:center;z-index:10}
+  .overlay.on{display:flex}
+  .panel{background:var(--cream);width:min(1500px,94vw);max-height:92vh;overflow:auto;border-radius:26px;padding:36px 44px;position:relative}
+  .close{position:absolute;top:18px;right:24px;font-size:40px;background:none;border:none;cursor:pointer;color:var(--ink)}
+  .panel h2{margin:0;font-size:46px}
+  .panel .q{font-size:28px;color:var(--ocean);margin:6px 0 20px}
+  .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .lvl{background:#fff;border-radius:16px;padding:18px;border-top:10px solid var(--sage);cursor:pointer}
+  .lvl h4{margin:0;font-size:26px}.lvl .p{font-size:20px;color:#6b6255}
+  .lvl .d{font-size:23px;margin-top:8px}
+  .lvl.e{border-top-color:#4e8a55}.lvl.m{border-top-color:var(--ocean)}.lvl.a{border-top-color:var(--gold)}.lvl.b{border-top-color:var(--clay)}
+  .lvl.dim{opacity:.35}
+  .check{margin-top:24px;background:#fff;border-radius:16px;padding:18px 26px}
+  .check h4{margin:0 0 6px;color:var(--sage);font-size:24px;text-transform:uppercase;letter-spacing:1px}
+  .check li{margin:6px 0;cursor:pointer;list-style:none;padding-left:40px;position:relative}
+  .check li::before{content:"";position:absolute;left:0;top:6px;width:26px;height:26px;border:3px solid var(--sage);border-radius:6px}
+  .check li.done::before{background:var(--sage)}
+  .check li.done{color:#8a8172}
+  .tip{margin-top:18px;font-size:23px;background:var(--sand);border-radius:14px;padding:14px 22px}
+  /* checklist view */
+  .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .fmt{background:#fff;border-radius:20px;padding:24px 30px}
+  .fmt li{margin:8px 0}
+  /* works cited */
+  .wc-hero{background:#fff;border-radius:22px;padding:28px 34px;margin-bottom:18px}
+  .entry{font-family:"Times New Roman",Times,serif;font-size:32px;padding-left:1.2em;text-indent:-1.2em;line-height:1.7}
+  .entry span{cursor:pointer;border-radius:6px;padding:2px 3px;transition:background .15s}
+  .entry span:hover{background:var(--sand)}
+  .entry span.sel{background:var(--gold);color:#000}
+  .partinfo{min-height:70px;font-size:26px;margin-top:14px;color:var(--ocean)}
+  .types{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+  .types button{font:inherit;font-size:21px;border:3px solid var(--sage);background:#fff;color:var(--ink);border-radius:30px;padding:6px 18px;cursor:pointer}
+  .types button.on{background:var(--sage);color:#fff}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .rule{background:#fff;border-radius:16px;padding:18px 22px;cursor:pointer}
+  .rule h4{margin:0;font-size:25px}
+  .rule .more{display:none;margin-top:8px;font-size:22px;color:#5a5247}
+  .rule.open .more{display:block}
+  .rule.open{outline:4px solid var(--sage)}
+  .page{background:#fff;width:820px;margin:0 auto;padding:60px 80px;font-family:"Times New Roman",Times,serif;font-size:22px;line-height:2;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+  .page h5{text-align:center;font-weight:400;font-size:22px;margin:0}
+  .page p{padding-left:.5in;text-indent:-.5in;margin:0}
+  .hint{font-size:20px;color:#8a8172;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>What Is Good Art?<small>The Art Essay rubric · revision · 100 points</small></h1>
+  <div class="toggle"><button data-lvl="esl1">ESL1</button><button data-lvl="esl3" class="on">ESL3</button></div>
+</header>
+<div class="tabs">
+  <button data-v="rubric" class="on">The rubric</button>
+  <button data-v="checklist">Checklist</button>
+  <button data-v="works">Works Cited</button>
+  <button data-v="format">Format</button>
+</div>
+<main>
+  <section class="view on" id="v-rubric">
+    <div class="grid" id="grid"></div>
+    <div class="total">Click any box to see what each level looks like. Exceeds = full points · Meets = 85% · Approaching = 75% · Beginning = 50%</div>
+  </section>
+
+  <section class="view" id="v-checklist">
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <section class="view" id="v-works">
+    <div class="wc-hero">
+      <div style="font-size:24px;color:#6b6255">Click each part of the entry.</div>
+      <div class="types" id="types"></div>
+      <div class="entry" id="entry"></div>
+      <div class="partinfo" id="partinfo">Every piece has a job. Click one.</div>
+    </div>
+    <div class="rules" id="rules"></div>
+    <div style="margin-top:22px;text-align:center"><button class="types-btn" id="showPage" style="font:inherit;font-size:22px;border:3px solid var(--clay);background:#fff;color:var(--clay);border-radius:30px;padding:8px 22px;cursor:pointer">Show a finished Works Cited page</button></div>
+    <div id="pageWrap" style="display:none;margin-top:22px">
+      <div class="page">
+        <h5>Works Cited</h5>
+        <p>Conte, Jack. "Why I'm (Sort of) Not Worried about AI." <i>YouTube</i>, uploaded by JackConteExtras, 16 July 2026, www.youtube.com/watch?v=17_HcR95YBc.</p>
+        <p>Glass, Ira. "Ira Glass on Storytelling 3." <i>YouTube</i>, uploaded by warphotography, 11 July 2009, www.youtube.com/watch?v=X2wLP0izeJE.</p>
+        <p>Kim, Minji. Personal interview. 20 Nov. 2026.</p>
+      </div>
+      <div class="hint" style="text-align:center">New page · title centered, not bold · A to Z by last name · double-spaced · hanging indent</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-format">
+    <div class="cols">
+      <div class="fmt"><h3>The page</h3><ul>
+        <li>Three full pages (Works Cited does not count)</li>
+        <li>12-point font, double-spaced, 1-inch margins</li>
+        <li>MLA heading, top left: your name, Professor Gibson, the class, the date</li>
+        <li>A real title, centered, that says your idea</li>
+        <li>Works Cited starts on a new page</li></ul></div>
+      <div class="fmt"><h3>Turning it in</h3><ul>
+        <li>One PDF: <b>FirstName_LastName_ArtEssay_Revision.pdf</b></li>
+        <li>Process note (half a page) at the end of the same file</li>
+        <li>Three changes and why, the feedback you used, any tools (translation app, AI)</li>
+        <li>Process counts every step: notes (Nov 12), source log (Nov 19), draft + peer notes (Nov 24), revision (Dec 1)</li>
+        <li>Help day: Thursday, December 10</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="ov"><div class="panel" id="panel"></div></div>
+
+<script>
+let LVL=(new URLSearchParams(location.search).get('lvl')==='esl1')?'esl1':'esl3';
+const C=[
+ {n:"Your definitions",pts:15,q:"Does the essay give your own definition of good art and of a good artist?",
+  L:["Clear, personal definitions of both. They go further than \"it makes me feel something,\" and you test them on examples.","Clear definitions of both, with some examples.","Definitions are general or borrowed, or one has no example.","One definition is missing, or the essay only describes art."],
+  ck:"My ideas",tip:"Try: \"Good art is ___ because ___.\" Then test it: does it work for a song you love? For one you don't?"},
+ {n:"Evidence and examples",pts:10,q:"Do specific examples support your points?",
+  L:["Specific examples from your life and from real art: your drawings, songs, performances and artists, and each one supports a point.","Several examples, and most are specific.","Few examples, or examples that stay general.","No real examples."],
+  ck:"My ideas",tip:"\"Music\" is general. \"The second verse of the song my grandmother sang\" is specific."},
+ {n:"Sources and credit",pts:15,wc:1,q:()=>`Are your ${LVL==='esl1'?'two':'three'} sources introduced, explained and listed?`,
+  L:[()=>`You use all ${LVL==='esl1'?'two':'three'} sources, and at least one is published. Every quote and idea has a signal phrase and an explanation in your words, and the Works Cited page is correct MLA.`,()=>`You use all ${LVL==='esl1'?'two':'three'} sources with signal phrases, but the Works Cited page has small MLA mistakes.`,"One source is missing, or some quotes have no signal phrase or explanation.","Sources are missing, or someone else's words appear without credit."],
+  ck:"Sources and credit",tip:"Signal phrase → quote → \"This means that...\" Every time. Then check the Works Cited tab."},
+ {n:"Structure and movement",pts:15,q:"Does the essay open with a moment and move forward, without the five-paragraph formula?",
+  L:["The essay opens with a real moment, and each paragraph leads to the next without the formula or \"In conclusion.\"","The opening and order are clear, but a few paragraphs read like a list.","Follows the five-paragraph formula, or the order is hard to follow.","No clear paragraphs or order."],
+  ck:"Structure",tip:"Let each paragraph answer a question from the paragraph before it."},
+ {n:"How am I doing?",pts:10,q:"Do you judge your own work with your own definitions?",
+  L:["An honest judgment with real evidence that names a strength and a weakness.","Uses your definitions to judge yourself, with some evidence.","Short, or only positive or only negative, with little evidence.","Missing."],
+  ck:"How am I doing?",tip:"Use your own definition as the ruler. Hold your own work up to it."},
+ {n:"Artistic vision",pts:10,q:"Does the last paragraph describe the artist you want to become?",
+  L:["Describes the artist you want to become and one concrete next step.","Describes a vision, but the next step is general.","The vision is vague or mixed into other paragraphs.","Missing."],
+  ck:"My artistic vision",tip:"\"Practice more\" is general. \"Record one song a week until March\" is concrete."},
+ {n:"Process",pts:15,q:"Did you do every step, and does the revision show real change?",
+  L:["Every step is on time, and the revision shows real changes to ideas and structure.","Every step is done but one is late, and the revision shows some changes.","One step missing, or the revision only fixes small errors.","Two or more steps missing, or no draft."],
+  ck:"Process",tip:"A revision changes ideas and structure, and fixes more than spelling."},
+ {n:"Language",pts:10,q:()=>LVL==='esl1'?"Is the writing clear for your level?":"Is the writing clear and accurate for your level, with consistent verb tenses and correct gerunds and infinitives?",
+  L:[()=>LVL==='esl1'?"Sentences are clear, and errors rarely slow the reader down.":"Sentences are clear, verb tenses stay consistent, and errors rarely slow the reader down.",()=>LVL==='esl1'?"Some errors, and the meaning is always clear.":"Some errors, including a few tense shifts, and the meaning is always clear.","Frequent errors sometimes block the meaning.","Errors often block the meaning."],
+  ck:"Language",tip:()=>LVL==='esl1'?"Read it out loud. If you stop, your reader stops too.":"Past story? Stay in the past. \"I enjoy drawing.\" \"I want to draw.\""}
+];
+const v=x=>typeof x==='function'?x():x;
+const CK=()=>({
+ "My ideas":["I give my own definition of good art.","I give my own definition of a good artist.","I go further than \"it makes me feel something,\" and I test my definitions on examples.","My examples are specific: a song, a drawing, a performance, a real artist."],
+ "Sources and credit":[`I use at least ${LVL==='esl1'?'two':'three'} sources, and at least one is published.`,"Every quote has a signal phrase, for example \"According to the drummer, ...\"","After every quote, I explain it. I start with \"This means that\" or \"In other words.\"",`Each quote is ${LVL==='esl1'?'one sentence':'two sentences'} or shorter.`,"My Works Cited page is in MLA style and starts on a new page."],
+ "Structure":["I start with a real moment from my life with art or music.","Each paragraph leads to the next one.","I do not use the five-paragraph formula, and I do not write \"In conclusion.\""],
+ "How am I doing?":["I judge my own work with my own definitions, and I give evidence.","I name one strength and one weakness."],
+ "My artistic vision":["My last paragraph describes the artist I want to become.","I name one concrete next step."],
+ "Process":["My revision changes my ideas and structure, and it fixes more than small errors.","At the end of the same file, I add a process note of half a page.","The note names three changes and why, the feedback I used, and any tools I used."],
+ "Language":LVL==='esl1'?["My sentences are clear, and a reader can always follow my meaning."]:["My sentences are clear, and a reader can always follow my meaning.","My verb tenses stay consistent. If my story is in the past, I stay in the past.","I check gerunds and infinitives, for example \"I enjoy drawing\" and \"I want to draw.\""]
+});
+const names=["Exceeds","Meets","Approaching","Beginning"],cls=["e","m","a","b"],pct=[1,.85,.75,.5];
+function fmt(n){return Number.isInteger(n)?n:n.toFixed(2).replace(/0$/,'')}
+function grid(){
+ document.getElementById('grid').innerHTML=C.map((c,i)=>`<div class="card${c.wc?' wc':''}" data-i="${i}"><div class="pts">${c.pts}<span> pts</span></div><h3>${c.n}</h3><p>${v(c.q)}</p></div>`).join('');
+ document.querySelectorAll('.card').forEach(el=>el.onclick=()=>open(+el.dataset.i));
+}
+function open(i){
+ const c=C[i],ck=CK()[c.ck];
+ const p=document.getElementById('panel');
+ p.innerHTML=`<button class="close">×</button><h2>${c.n} · ${c.pts} pts</h2><div class="q">${v(c.q)}</div>
+ <div class="levels">${c.L.map((d,k)=>`<div class="lvl ${cls[k]}"><h4>${names[k]}</h4><div class="p">${fmt(c.pts*pct[k])} pts</div><div class="d">${v(d)}</div></div>`).join('')}</div>
+ <div class="check"><h4>Check yourself</h4><ul style="padding:0;margin:0">${ck.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+ <div class="tip">💡 ${v(c.tip)}</div>
+ ${c.wc?'<div style="margin-top:16px"><button id="gowc" style="font:inherit;font-size:22px;border:3px solid var(--clay);background:#fff;color:var(--clay);border-radius:30px;padding:8px 22px;cursor:pointer">Go to Works Cited →</button></div>':''}`;
+ p.querySelector('.close').onclick=close;
+ p.querySelectorAll('.lvl').forEach(el=>el.onclick=()=>{const was=!el.classList.contains('dim')&&[...p.querySelectorAll('.lvl')].some(x=>x.classList.contains('dim'));p.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('dim',!was&&x!==el))});
+ p.querySelectorAll('.check li').forEach(el=>el.onclick=()=>el.classList.toggle('done'));
+ const g=p.querySelector('#gowc');if(g)g.onclick=()=>{close();tab('works')};
+ document.getElementById('ov').classList.add('on');
+}
+function close(){document.getElementById('ov').classList.remove('on')}
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function cols(){
+ const ck=CK();
+ document.getElementById('cols').innerHTML=Object.keys(ck).map(k=>`<div class="check" style="margin:0"><h4>${k}</h4><ul style="padding:0;margin:0">${ck[k].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('');
+ document.querySelectorAll('#cols li').forEach(el=>el.onclick=()=>el.classList.toggle('done'));
+}
+// Works Cited
+const T={
+ "Video":[["Glass, Ira.","Author: last name, first name. Then a period."],[" \"Ira Glass on Storytelling 3.\"","Title of the video, in quotation marks. The period goes inside the quotes."],[" <i>YouTube</i>,","Where it lives (the container), in italics. Then a comma."],[" uploaded by warphotography,","Who uploaded it, if that is a different person from the author."],[" 11 July 2009,","Date it was published: day, month, year."],[" www.youtube.com/watch?v=X2wLP0izeJE.","The URL. Leave out https://. End with a period."]],
+ "Article":[["Lee, Dana.","Author: last name, first name. (This one is a made-up model.)"],[" \"Why We Cry at Concerts.\"","Article title, in quotation marks."],[" <i>Music Weekly</i>,","Magazine, newspaper or website, in italics."],[" 3 Mar. 2025,","Date published. Long months get short: Jan., Feb., Aug., Sept., Oct., Nov., Dec."],[" www.musicweekly.com/cry-at-concerts.","URL without https://, then a period."]],
+ "Book":[["Ross, Alex.","Author: last name, first name."],[" <i>The Rest Is Noise: Listening to the Twentieth Century</i>.","Book title, in italics."],[" Farrar, Straus and Giroux,","Publisher."],[" 2007.","Year published. End with a period."]],
+ "Interview":[["Kim, Minji.","The person you talked to: last name, first name. (A made-up model.)"],[" Personal interview.","Say what it was. No quotation marks, no italics."],[" 20 Nov. 2026.","The day you talked."]]
+};
+let curT="Video";
+function types(){
+ document.getElementById('types').innerHTML=Object.keys(T).map(k=>`<button class="${k===curT?'on':''}">${k}</button>`).join('');
+ document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{curT=b.textContent;types();entry()});
+}
+function entry(){
+ const e=document.getElementById('entry');
+ e.innerHTML=T[curT].map((p,i)=>`<span data-i="${i}">${p[0]}</span>`).join('');
+ document.getElementById('partinfo').textContent="Every piece has a job. Click one.";
+ e.querySelectorAll('span').forEach(s=>s.onclick=()=>{e.querySelectorAll('span').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');document.getElementById('partinfo').textContent=T[curT][+s.dataset.i][1]});
+}
+const R=[
+ ["New page","Works Cited starts on its own page after your essay. It does not count toward your three pages."],
+ ["Title: Works Cited","Centered at the top. Not bold, not underlined, no quotation marks."],
+ ["A to Z","Put the entries in alphabetical order by the author's last name."],
+ ["Hanging indent","The first line starts at the margin. Every line after it moves in half an inch. In Google Docs: Format → Align & indent → Indentation options → Hanging."],
+ ["Double-spaced","Same spacing as your essay. No extra blank lines between entries."],
+ ["Match your essay","Every source in your essay is on this page. Every entry on this page is in your essay. In the essay, (Glass) points to Glass, Ira."]
+];
+document.getElementById('rules').innerHTML=R.map(r=>`<div class="rule"><h4>${r[0]}</h4><div class="more">${r[1]}</div></div>`).join('');
+document.querySelectorAll('.rule').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+document.getElementById('showPage').onclick=()=>{const w=document.getElementById('pageWrap');w.style.display=w.style.display==='none'?'block':'none'};
+function tab(name){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===name));
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
+document.querySelectorAll('.toggle button').forEach(x=>x.classList.toggle('on',x.dataset.lvl===LVL));
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{LVL=b.dataset.lvl;document.querySelectorAll('.toggle button').forEach(x=>x.classList.toggle('on',x===b));grid();cols()});
+grid();cols();types();entry();
+</script>
+</body>
+</html>
