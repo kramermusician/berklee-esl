@@ -4,25 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LENG-106 Spring 2027 Interactive Syllabus</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="overview.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="brand" id="brand"></div>
-  <nav class="nav" id="nav">
-    <a href="#now">Now</a><a href="#threads">Threads</a><a href="#map">Semester map</a><a href="#class">A class</a>
-    <a href="#grade">Your grade</a><a href="#blues">Blues</a><a href="#final">Final</a><a href="#ask">What if</a>
-    <a href="#words">Words</a><a href="#outcomes">Outcomes</a><a href="#prof">Kramer</a><a href="#help">Help</a>
-  </nav>
-  <div class="search"><input id="q" type="search" placeholder="Search the syllabus  ( / )" autocomplete="off"><div class="results" id="results"></div></div>
-</div></header>
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand" id="brand"></div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
+  </div>
+  <div class="progress"><div id="prog"></div></div>
+</header>
 
-<main class="wrap" id="app"></main>
-<div class="tip" id="tip"></div>
-<footer id="foot"></footer>
+<nav class="drawer" id="drawer" aria-label="Chapters" hidden>
+  <div class="drawer-in">
+    <div class="drawer-head"><span>Chapters</span><button class="x" id="closeBtn" aria-label="Close menu">×</button></div>
+    <ol id="toc"></ol>
+  </div>
+</nav>
+<div class="scrim" id="scrim" hidden></div>
+
+<main id="app"></main>
+<footer class="pager" id="pager"></footer>
 
 <script src="syllabi-data.js"></script>
-<script src="app.js"></script>
+<script src="overview.js"></script>
 </body>
 </html>
