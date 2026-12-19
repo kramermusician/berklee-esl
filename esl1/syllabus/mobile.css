@@ -1,0 +1,82 @@
+/* Phone layout for the Interactive Syllabus (2026-12-19).
+   Loaded after style.css, so it only adds or overrides. Nothing here changes the desktop page. */
+
+/* Long URLs and course codes never push the page wider than the screen. */
+main p, main li, main td, main dd, main .card, footer { overflow-wrap: anywhere; }
+html, body { overflow-x: hidden; }
+
+/* Anything that has to stay wide (the semester map, the outcomes table) scrolls inside its card,
+   with a soft hint at the right edge. */
+.scrollx, #map { -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 640px) {
+  /* Top bar: brand, course picker and search share one row, and the search takes what is left. */
+  .top .wrap { gap: 8px; height: auto; min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+  .brand { font-size: 16px; white-space: nowrap; }
+  .brand select { max-width: 120px; font-size: 13px; }
+  .search { flex: 1; min-width: 0; }
+  .search input, .search input:focus { width: 100%; min-width: 0; font-size: 16px; /* 16px stops iOS zooming on focus */ }
+  .results { position: fixed; left: 8px; right: 8px; top: 62px; max-height: 70vh; overflow-y: auto; width: auto; }
+
+  /* Breathing room that fits a 360 to 430 px screen. */
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .card { padding: 16px; border-radius: 14px; }
+  section { margin-top: 36px; }
+  h1, .hero h1 { font-size: clamp(34px, 10vw, 44px); line-height: 1.05; overflow-wrap: break-word; hyphens: auto; }
+  h2 { font-size: clamp(26px, 7.5vw, 32px); line-height: 1.12; }
+  h3 { font-size: 20px; }
+  body { font-size: 16px; }
+
+  /* Grids and side-by-side blocks stack. */
+  .g2, .g3, .g4, .now, .prof, .parts, .sortgrid { grid-template-columns: 1fr !important; }
+  .faq { columns: 1; }
+
+  /* Tables: the wide ones scroll in place instead of squeezing every column. */
+  table { font-size: 14px; }
+  .omx td:nth-child(2) { min-width: 200px; }
+  .omx td, .omx th { padding: 8px 6px; }
+
+  /* Bigger tap targets for chips, toggles and buttons. */
+  button, .chip, .pill, select, input[type="range"] { min-height: 40px; }
+  input[type="range"] { width: 100%; }
+
+  /* Hover tooltips have no hover on a phone; keep them inside the screen when tapped. */
+  .tip { max-width: calc(100vw - 24px); }
+}
+
+@media (max-width: 640px) {
+  /* Outcomes: the wide outcome-by-project grid becomes one card per outcome.
+     The "Shows up in" chips carry the link to the work, so the dot columns are hidden. */
+  table.omx, table.omx tbody { display: block; width: 100%; }
+  table.omx thead { display: none; }
+  table.omx tr { display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  table.omx td { display: block; border: 0; padding: 0; min-width: 0 !important; }
+  table.omx td.dot { display: none; }
+  table.omx td.n { grid-row: span 2; font-size: 20px; }
+  table.omx td:last-child { grid-column: 2; }
+  table.omx td:last-child .pill { display: inline-block; margin: 4px 4px 0 0; }
+  table.omx tr.ogroup { display: block; padding-top: 18px; }
+  table.omx tr.ogroup td { display: block; }
+
+  /* Grade list: the percent and points stay on screen. */
+  .donutwrap { flex-direction: column; align-items: stretch; gap: 16px; }
+  .donutwrap > svg, .donutwrap .donut { align-self: center; max-width: 260px; }
+  .legend { min-width: 0; flex: 1 1 auto; width: 100%; }
+  .legend li { align-items: flex-start; }
+  .legend li i { flex-shrink: 0; margin-top: 5px; }
+  .legend li > span { min-width: 0; }
+  .legend li b { font-size: 18px; }
+
+  /* What-if sliders: label on its own line, slider and value below. */
+  .slider { grid-template-columns: 1fr 48px; gap: 4px 10px; }
+  .slider label { grid-column: 1 / -1; }
+
+  /* Class shape bar: short beats keep their name and drop the minutes line. */
+  .shape > div { min-width: 0; overflow: hidden; font-size: 11px; padding-left: 6px; padding-right: 4px; }
+  .shape > div b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (max-width: 640px) {
+  /* Professor quick facts: two columns fit a phone. */
+  .facts { grid-template-columns: 1fr 1fr !important; }
+}
