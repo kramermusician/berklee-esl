@@ -7,23 +7,24 @@
 <link rel="stylesheet" href="overview.css">
 </head>
 <body>
+<a class="skip" href="#app">Skip to chapter</a>
 <header class="bar">
   <div class="bar-in">
     <div class="brand" id="brand"></div>
-    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer" aria-haspopup="dialog"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
   </div>
-  <div class="progress"><div id="prog"></div></div>
+  <div class="progress" aria-hidden="true"><div id="prog"></div></div>
 </header>
 
-<nav class="drawer" id="drawer" aria-label="Chapters" hidden>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
   <div class="drawer-in">
-    <div class="drawer-head"><span>Chapters</span><button class="x" id="closeBtn" aria-label="Close menu">×</button></div>
-    <ol id="toc"></ol>
+    <div class="drawer-head"><h2 id="drawerTitle">Chapters</h2><button class="x" id="closeBtn" aria-label="Close menu">×</button></div>
+    <nav aria-label="Chapters"><ol id="toc"></ol></nav>
   </div>
-</nav>
-<div class="scrim" id="scrim" hidden></div>
+</div>
+<div class="scrim" id="scrim" aria-hidden="true" hidden></div>
 
-<main id="app"></main>
+<main id="app" tabindex="-1"></main>
 <footer class="pager" id="pager"></footer>
 
 <script src="syllabi-data.js"></script>

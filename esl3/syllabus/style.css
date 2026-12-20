@@ -1,6 +1,6 @@
 :root{
   --cream:#f7f1e5; --paper:#fffaf0; --ink:#2b2622; --soft:#6b6259; --line:#e4d9c6;
-  --sage:#6f9466; --ocean:#2f6f8f; --earth:#a0673d; --rose:#bf5f6b; --gold:#c39a2e;
+  --sage:#56734f; --ocean:#2f6f8f; --earth:#935f38; --rose:#b14754; --gold:#83671f;
   --accent:var(--sage); --r:18px;
   --sans: "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
   --display: "Iowan Old Style","Palatino","Georgia",serif;
@@ -158,8 +158,8 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .faq{columns:2;column-gap:18px}
 @media(max-width:900px){.faq{columns:1}}
 .faq .q{break-inside:avoid;margin-bottom:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.faq .q h4{margin:0 0 6px;font:600 19px var(--display)}
-.faq .q h4:before{content:"If "; color:var(--soft);font-weight:400}
+.faq .q h3{margin:0 0 6px;font:600 19px var(--display)}
+.faq .q h3:before{content:"If "; color:var(--soft);font-weight:400}
 
 /* cloud */
 .cloudbox{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -193,7 +193,7 @@ summary{cursor:pointer;font-weight:600}
 
 /* help */
 .svc{display:flex;flex-direction:column;gap:4px}
-.svc h4{margin:0;font:600 18px var(--display)}
+.svc h3{margin:0;font:600 18px var(--display)}
 .svc .meta{font-size:14px;color:var(--soft)}
 .hot{background:var(--ink);color:var(--cream)}
 .hot a{color:#f3dfa0}
@@ -204,7 +204,7 @@ footer{padding:50px 0 70px;text-align:center;font-size:13px;font-style:italic;co
 .flash{animation:flash 1.6s ease}
 @keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-.tag.break{background:#9a9088} .tag.guest{background:#7a64a8} .tag.ritual{background:#a0673d}
+.tag.break{background:#9a9088} .tag.guest{background:#7a64a8} .tag.ritual{background:#935f38}
 
 /* ---------- added 2026-12-14 for LHUM400: project cards, points, required items, widgets ---------- */
 .projs{margin:18px 0 6px}
@@ -248,3 +248,9 @@ a.fact.rq:hover{background:var(--cream)}
 
 .legend b{white-space:nowrap}
 .omx td:nth-child(2){min-width:300px}
+
+/* accessibility, 2026-12-19 */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--ocean);outline-offset:3px}
+h3.h4{font-size:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

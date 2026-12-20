@@ -11,15 +11,16 @@ if (!S) { app.innerHTML = '<section><h2>No syllabus data</h2><p>Run build.py.</p
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const linkify = s => esc(s).replace(/(https?:\/\/[^\s,)]+[^\s,).])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const NEWTAB = '<span class="sr"> (opens in a new tab)</span>';
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s,)]+[^\s,).])/g, `<a href="$1" target="_blank" rel="noopener">$1${NEWTAB}</a>`);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const nice = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-const COLORS = { sage: '#6f9466', ocean: '#2f6f8f', earth: '#a0673d', rose: '#bf5f6b', gold: '#c39a2e', ink: '#2b2622', plum: '#7a5c8f', slate: '#56697a' };
+const COLORS = { sage: '#56734f', ocean: '#2f6f8f', earth: '#935f38', rose: '#b14754', gold: '#83671f', ink: '#2b2622', plum: '#7a5c8f', slate: '#56697a' };
 const threads = S.threads || [];
 const TH = Object.fromEntries(threads.map(t => [t.id, { ...t, hex: COLORS[t.color] || '#888' }]));
-const tc = id => (TH[id] || {}).hex || '#8a8076';
+const tc = id => (TH[id] || {}).hex || '#736a62';
 document.documentElement.style.setProperty('--accent', COLORS[S.course.accent] || COLORS.sage);
 document.title = `${S.course.code} ${S.course.semester} · Interactive Syllabus`;
 const weeks = S.schedule.weeks;
@@ -74,7 +75,7 @@ const sec = (id, kicker, title, body, lede = '') =>
 
 const ALL = window.SYLLABI || {};
 $('#brand').innerHTML = `${esc(S.course.code)}` + (Object.keys(ALL).length > 1
-  ? ` <select id="sylpick" style="font:14px var(--sans);border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:2px 6px;margin-left:6px">${Object.values(ALL).map(x => `<option value="${esc(x.id)}" ${x.id === S.id ? 'selected' : ''}>${esc(x.course.semester)}${x.status === 'draft' ? ' (draft)' : ''}</option>`).join('')}</select>`
+  ? ` <select id="sylpick" aria-label="Pick a course" style="font:14px var(--sans);border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:2px 6px;margin-left:6px">${Object.values(ALL).map(x => `<option value="${esc(x.id)}" ${x.id === S.id ? 'selected' : ''}>${esc(x.course.semester)}${x.status === 'draft' ? ' (draft)' : ''}</option>`).join('')}</select>`
   : `<small>${esc(S.course.semester)}</small>`);
 if ($('#sylpick')) $('#sylpick').onchange = e => { const u = new URL(location.href); u.searchParams.set('s', e.target.value); u.searchParams.delete('section'); location.href = u; };
 const html = [];
@@ -123,7 +124,7 @@ html.push(sec('map', `${weeks.length} weeks on one page`, 'The semester map',
 const shapeByWeek = !!S.classShape?.beats.some(b => b.weeks);
 if (S.classShape) html.push(sec('class', esc(S.classShape.heading), 'Every class has the same shape',
   `<div class="shape" id="shape"></div>
-   ${shapeByWeek ? `<div class="slider"><label>Week <b id="shapew"></b></label><input type="range" id="shapeweek" min="1" max="${weeks.length}"><span></span></div>` : ''}
+   ${shapeByWeek ? `<div class="slider"><label>Week <b id="shapew"></b></label><input aria-label="Week" type="range" id="shapeweek" min="1" max="${weeks.length}"><span></span></div>` : ''}
    <div class="grid g4">${S.classShape.beats.map(b => `<div class="card"><div class="kicker">${b.n} · ${esc(b.label)}</div><h3>${esc(b.beat)}</h3><p style="margin:0">${esc(b.what)}</p></div>`).join('')}</div>`,
   esc(S.classShape.intro)));
 
@@ -157,8 +158,8 @@ html.push(sec('grade', esc(G.heading), 'Where your grade comes from',
      <div class="grid g4">${RQ.items.map(r => `<a class="fact rq" href="${aLink(r.ref)}"><small>Week ${r.week}</small>${esc(r.name)}<div class="muted" style="font-size:14px">${esc(r.why)}</div></a>`).join('')}</div></div>` : ''}
    <div class="grid g2" style="margin-top:18px">
      ${S.participation ? `<div class="card"><h3>Participation: ${S.participation.weight}%</h3>
-       <div class="slider"><label>Days present</label><input type="range" id="pdays" min="1" max="15" value="12"><output id="pdaysv"></output></div>
-       <div class="slider"><label>Points earned</label><input type="range" id="ppts" min="0" max="24" value="20"><output id="pptsv"></output></div>
+       <div class="slider"><label>Days present</label><input aria-label="Days present" type="range" id="pdays" min="1" max="15" value="12"><output id="pdaysv"></output></div>
+       <div class="slider"><label>Points earned</label><input aria-label="Points earned" type="range" id="ppts" min="0" max="24" value="20"><output id="pptsv"></output></div>
        <div style="font:600 34px var(--display)" id="ppct"></div>
        <p class="muted" style="margin:0 0 8px">${esc(S.participation.formula)}. Up to ${S.participation.pointsPerDay} points a day you are here.</p>
        <details><summary>How the points work</summary><ul>${S.participation.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></details></div>` : ''}
@@ -187,16 +188,16 @@ if (M) html.push(sec('blues', `Midterm · ${M.weight}% · week ${M.week}`, esc(M
       <div class="bars" id="bars"></div>
       <p class="muted" style="font-size:14px;margin:0">Dashed bars are the turnaround. Lyrics follow the ${esc(M.form.lyricShape)} shape: line A, line A again, then line B answers.</p>
     </div></div>
-   <div class="grid g3" style="margin-top:18px">${M.rubric.map((r, i) => `<div class="card rub" style="--c:${['#6f9466', '#2f6f8f', '#bf5f6b'][i % 3]}"><h3>${esc(r.criterion)}</h3><p style="margin:0">${esc(r.listeningFor)}</p></div>`).join('')}</div>
+   <div class="grid g3" style="margin-top:18px">${M.rubric.map((r, i) => `<div class="card rub" style="--c:${['#56734f', '#2f6f8f', '#b14754'][i % 3]}"><h3>${esc(r.criterion)}</h3><p style="margin:0">${esc(r.listeningFor)}</p></div>`).join('')}</div>
    <p class="lede" style="margin-top:18px">${esc(M.note)}</p>`));
 
 /* FINAL */
 const F = S.final;
-const partColors = ['#2f6f8f', '#a0673d', '#6f9466', '#bf5f6b'];
+const partColors = ['#2f6f8f', '#935f38', '#56734f', '#b14754'];
 if (F) html.push(sec('final', `Final project · ${F.weight}%`, esc(F.name),
   `<div class="grid g2" style="margin-bottom:18px"><div>${F.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <div class="card"><h3>Make it a loop</h3><p style="margin-top:0">${esc(F.loopTip.text)}</p>
-     <div class="slider"><label>Loop length</label><input type="range" id="loopsec" min="${F.loopTip.loopSeconds[0]}" max="${F.loopTip.loopSeconds[1]}" value="20"><output id="loopv"></output></div>
+     <div class="slider"><label>Loop length</label><input aria-label="Loop length" type="range" id="loopsec" min="${F.loopTip.loopSeconds[0]}" max="${F.loopTip.loopSeconds[1]}" value="20"><output id="loopv"></output></div>
      <div class="loopviz"><div class="kicker">A loop, on the wall for a ${Math.round(F.loopTip.songSeconds / 60)}-minute song</div><div class="track" id="trkloop"></div>
      <div class="kicker">One long linear animation</div><div class="track" id="trklin"></div>
      <button class="btn ghost" id="loopplay">Play both</button> <span class="muted" id="loopnote"></span></div></div></div>
@@ -212,9 +213,9 @@ function widgetHtml(sp) {
   if (w.type === 'sort') body = `<div class="sortgrid" id="${id}">${w.cards.map((k, i) => `<div class="sortcard" data-i="${i}"><p>${esc(k.text)}</p><div class="sortbtns"><button data-a="1">Red flag</button><button data-a="0">Fine</button></div><div class="sortres"></div></div>`).join('')}</div><div class="muted" id="${id}-score" style="margin-top:10px"></div>`;
   if (w.type === 'gates') body = `<div class="check" id="${id}">${w.checks.map((k, i) => `<label><input type="checkbox" data-i="${i}">${esc(k.text)}${k.gate ? ` <span class="pill">gate: ${esc(k.gate)}</span>` : ''}</label>`).join('')}</div><div class="verdict" id="${id}-v"></div><p class="muted" style="font-size:15px;margin-bottom:0">${esc(w.failNote || '')}</p>`;
   if (w.type === 'compound') body = `<div class="grid g2"><div>
-      <div class="slider"><label>Saved each month</label><input type="range" data-k="m" min="${w.monthly[0]}" max="${w.monthly[1]}" step="25" value="${w.monthly[2]}"><output></output></div>
-      <div class="slider"><label>Years</label><input type="range" data-k="y" min="${w.years[0]}" max="${w.years[1]}" value="${w.years[2]}"><output></output></div>
-      <div class="slider"><label>Growth a year</label><input type="range" data-k="r" min="${w.rate[0]}" max="${w.rate[1]}" step="0.5" value="${w.rate[2]}"><output></output></div>
+      <div class="slider"><label>Saved each month</label><input aria-label="Saved each month" type="range" data-k="m" min="${w.monthly[0]}" max="${w.monthly[1]}" step="25" value="${w.monthly[2]}"><output></output></div>
+      <div class="slider"><label>Years</label><input aria-label="Years" type="range" data-k="y" min="${w.years[0]}" max="${w.years[1]}" value="${w.years[2]}"><output></output></div>
+      <div class="slider"><label>Growth a year</label><input aria-label="Growth a year" type="range" data-k="r" min="${w.rate[0]}" max="${w.rate[1]}" step="0.5" value="${w.rate[2]}"><output></output></div>
       <div class="bigsum" id="${id}-sum"></div></div><div><svg id="${id}-svg" viewBox="0 0 420 220" width="100%"></svg></div></div>
       <p class="muted" style="font-size:14px;margin-bottom:0">${esc(w.note)}</p>`;
   if (w.type === 'backwards') body = `<ol class="bsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
@@ -232,7 +233,7 @@ for (const sp of S.spotlights || []) {
 
 /* ASK */
 html.push(sec('ask', 'Quick answers', 'What happens if...',
-  `<div class="faqtools"><input id="faqq" placeholder="${esc(S.faq.placeholder || "Type what's on your mind: piano, late, phone, AI, book...")}"></div>
+  `<div class="faqtools"><input id="faqq" aria-label="Search the what-if questions" placeholder="${esc(S.faq.placeholder || "Type what's on your mind: piano, late, phone, AI, book...")}"></div>
    <div class="faqtools" id="faqtags"></div><div class="faq" id="faq"></div>`, esc(S.faq.intro)));
 
 /* WORDS */
@@ -265,7 +266,7 @@ html.push(sec('engaged', esc(E.heading), 'Check yourself on any class day',
 /* PROF */
 const I = S.people.instructor, AB = S.aboutInstructor;
 html.push(sec('prof', esc(AB.heading), `Meet ${esc(I.name.split(' ')[0])}`,
-  `<div class="prof">${I.photoUrl ? `<img src="${esc(I.photoUrl)}" alt="${esc(I.name)}">` : '<div></div>'}
+  `<div class="prof">${I.photoUrl ? `<img src="${esc(I.photoUrl)}" alt="Photo of ${esc(I.title ? I.title + ' ' : '')}${esc(I.name)}">` : '<div></div>'}
    <div><p class="lede" style="margin-top:0">${esc(AB.paragraphs[0])}</p>
     <div class="facts">${AB.quickFacts.map(f => `<div class="fact"><small>${esc(f.label)}</small>${esc(f.value)}</div>`).join('')}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${(AB.instruments || []).map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>
@@ -281,7 +282,7 @@ const C = S.college;
 const svcTags = [...new Set(C.support.flatMap(s => s.tags || []))];
 html.push(sec('help', 'Support and policies', 'Help is part of your tuition',
   `<div class="faqtools" id="svctags"><button class="chip on" data-t="">All</button>${svcTags.map(t => `<button class="chip" data-t="${t}">${esc(t)}</button>`).join('')}</div>
-   <div class="grid g3" id="svcs">${C.support.map(s => `<div class="card svc" data-tags="${(s.tags || []).join(' ')}"><h4>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</h4><div>${esc(s.for)}</div><div class="meta">${[s.location, s.phone && (s.phone + (s.phoneNote ? ' (' + s.phoneNote + ')' : ''))].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}</div>
+   <div class="grid g3" id="svcs">${C.support.map(s => `<div class="card svc" data-tags="${(s.tags || []).join(' ')}"><h3 class="h4">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}${NEWTAB}</a>` : esc(s.name)}</h3><div>${esc(s.for)}</div><div class="meta">${[s.location, s.phone && (s.phone + (s.phoneNote ? ' (' + s.phoneNote + ')' : ''))].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}</div>
    <div class="grid g2" style="margin-top:18px">
      <div class="card hot"><h3>Mental health hotlines and apps</h3><ul>${C.hotlines.map(h => `<li><b>${esc(h.name)}</b>: ${esc(h.contact)}. ${esc(h.for)}</li>`).join('')}</ul></div>
      <div class="card"><h3>Policies</h3>
@@ -386,10 +387,10 @@ function drawMap() {
     const hasNo = [...noClass].some(d => d >= w.start && d <= w.end);
     const exam = S.keyDates.some(k => k.type === 'exam' && k.date <= w.end && (k.endDate || k.date) >= w.start);
     s += `<g class="wk" data-w="${w.n}" data-threads="${w.threads.join(' ')}">
-      <rect class="col" x="${x(w.n)}" y="32" width="${CW - 4}" height="${H - 36}" rx="8" fill="${w.n === CUR ? '#fff3d6' : w.items.some(i => i.type === 'break') ? 'rgba(160,150,140,.18)' : 'rgba(255,255,255,.45)'}" ${w.n === CUR ? 'stroke="#c39a2e" stroke-width="2"' : ''}/>
+      <rect class="col" x="${x(w.n)}" y="32" width="${CW - 4}" height="${H - 36}" rx="8" fill="${w.n === CUR ? '#fff3d6' : w.items.some(i => i.type === 'break') ? 'rgba(160,150,140,.18)' : 'rgba(255,255,255,.45)'}" ${w.n === CUR ? 'stroke="#83671f" stroke-width="2"' : ''}/>
       <text x="${x(w.n) + CW / 2 - 2}" y="52" text-anchor="middle" font-size="16" font-weight="600" fill="#2b2622">${w.n}</text>
-      <text x="${x(w.n) + CW / 2 - 2}" y="68" text-anchor="middle" font-size="10" fill="#8a8076">${esc(w.dates.split(' to ')[0])}</text>
-      ${hasNo ? `<circle cx="${x(w.n) + CW - 14}" cy="44" r="4" fill="#bf5f6b"><title>Holiday this week</title></circle>` : ''}
+      <text x="${x(w.n) + CW / 2 - 2}" y="68" text-anchor="middle" font-size="10" fill="#736a62">${esc(w.dates.split(' to ')[0])}</text>
+      ${hasNo ? `<circle cx="${x(w.n) + CW - 14}" cy="44" r="4" fill="#b14754"><title>Holiday this week</title></circle>` : ''}
       ${exam ? `<rect x="${x(w.n) + 6}" y="40" width="8" height="8" fill="#2b2622" transform="rotate(45 ${x(w.n) + 10} 44)"/>` : ''}
     </g>`;
   }
@@ -439,12 +440,13 @@ function openWeek(n) {
 drawMap(); openWeek(openW);
 $('#keydates').innerHTML = S.keyDates.map(k => {
   const past = (k.endDate || k.date) < todayIso;
-  const col = { noclass: '#bf5f6b', exam: '#2b2622', admin: '#2f6f8f', alt: '#c39a2e', start: '#6f9466' }[k.type] || '#8a8076';
-  return `<div style="display:flex;gap:12px;align-items:baseline;${past ? 'opacity:.5' : ''}"><span class="pill" style="background:${col};color:#fff;border:0;min-width:150px;text-align:center">${nice(parse(k.date))}${k.endDate ? ' to ' + nice(parse(k.endDate)).replace(/^\w+, /, '') : ''}</span><span>${esc(k.label)}</span></div>`;
+  const col = { noclass: '#b14754', exam: '#2b2622', admin: '#2f6f8f', alt: '#83671f', start: '#56734f' }[k.type] || '#736a62';
+  // Past dates go grey instead of faded, so the text keeps its contrast.
+  return `<div style="display:flex;gap:12px;align-items:baseline;${past ? 'color:var(--soft)' : ''}"><span class="pill" style="background:${past ? '#736a62' : col};color:#fff;border:0;min-width:150px;text-align:center">${nice(parse(k.date))}${k.endDate ? ' to ' + nice(parse(k.endDate)).replace(/^\w+, /, '') : ''}</span><span>${esc(k.label)}${past ? '<span class="sr"> (past)</span>' : ''}</span></div>`;
 }).join('');
 
 /* ---------- class shape ---------- */
-const beatCol = ['#a0673d', '#2f6f8f', '#6f9466', '#c39a2e'];
+const beatCol = ['#935f38', '#2f6f8f', '#56734f', '#83671f'];
 function drawShape(n) {
   if (!S.classShape) return;
   if ($('#shapew')) $('#shapew').textContent = n;
@@ -461,7 +463,7 @@ drawShape(openW);
 if ($('#shapeweek')) { $('#shapeweek').value = openW; $('#shapeweek').oninput = e => drawShape(+e.target.value); }
 
 /* ---------- grade donut + what-if ---------- */
-const gcol = { attendance: '#c39a2e', participation: '#a0673d', assignments: '#2f6f8f', midterm: '#6f9466', final: '#bf5f6b' };
+const gcol = { attendance: '#83671f', participation: '#935f38', assignments: '#2f6f8f', midterm: '#56734f', final: '#b14754' };
 for (const c of G.components) if (c.color && COLORS[c.color]) gcol[c.id] = COLORS[c.color];
 // two slices that share a color read as one: shade the later one
 { const seen = new Set(); G.components.forEach(c => { if (seen.has(gcol[c.id])) gcol[c.id] = `color-mix(in srgb, ${gcol[c.id]} 55%, #fff)`; seen.add(gcol[c.id]); }); }
@@ -485,8 +487,8 @@ const wv = {};
 $('#whatif').innerHTML = G.components.map(c => {
   wv[c.id] = c.id === 'attendance' ? 100 : 88;
   return c.id === 'attendance'
-    ? `<div class="slider"><label>${esc(c.name)}</label><select data-c="${c.id}" style="font:inherit;padding:4px"><option value="100">Pass</option><option value="0">Fail</option></select><span>${c.weight}%</span></div>`
-    : `<div class="slider"><label>${esc(c.name)}</label><input type="range" min="0" max="100" value="88" data-c="${c.id}"><output>88</output></div>`;
+    ? `<div class="slider"><label>${esc(c.name)}</label><select aria-label="${esc(c.name)}" data-c="${c.id}" style="font:inherit;padding:4px"><option value="100">Pass</option><option value="0">Fail</option></select><span>${c.weight}%</span></div>`
+    : `<div class="slider"><label>${esc(c.name)}</label><input aria-label="${esc(c.name)}" type="range" min="0" max="100" value="88" data-c="${c.id}"><output>88</output></div>`;
 }).join('');
 $('#scale').innerHTML = G.scale.map(g => `<span data-l="${esc(g.letter)}" title="${g.min} to ${g.max}">${esc(g.letter)}</span>`).join('');
 function calc() {
@@ -577,9 +579,9 @@ if (F) {
 let loopAnim = null;
 function drawLoop(head = null) {
   const L = +$('#loopsec').value, song = F.loopTip.songSeconds; $('#loopv').textContent = L + ' s';
-  let segs = ''; for (let t = 0, i = 0; t < song; t += L, i++) segs += `<div class="seg" style="left:${t / song * 100}%;width:${Math.min(L, song - t) / song * 100}%;background:${i % 2 ? '#7fa774' : '#6f9466'}"></div>`;
+  let segs = ''; for (let t = 0, i = 0; t < song; t += L, i++) segs += `<div class="seg" style="left:${t / song * 100}%;width:${Math.min(L, song - t) / song * 100}%;background:${i % 2 ? '#7fa774' : '#56734f'}"></div>`;
   $('#trkloop').innerHTML = segs + (head != null ? `<div class="head" style="left:${head * 100}%"></div>` : '');
-  $('#trklin').innerHTML = `<div class="seg" style="left:0;width:${head != null ? head * 100 : 100}%;background:#bf5f6b"></div>` + (head != null ? `<div class="head" style="left:${head * 100}%"></div>` : '');
+  $('#trklin').innerHTML = `<div class="seg" style="left:0;width:${head != null ? head * 100 : 100}%;background:#b14754"></div>` + (head != null ? `<div class="head" style="left:${head * 100}%"></div>` : '');
   $('#loopnote').textContent = `${L} seconds of animation plays ${(song / L).toFixed(1)} times. The linear version needs all ${song} seconds drawn.`;
 }
 $('#loopsec').oninput = () => drawLoop();
@@ -594,7 +596,7 @@ $('#faqtags').innerHTML = `<button class="chip on" data-t="">All</button>` + faq
 function drawFaq() {
   const q = $('#faqq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const list = S.faq.items.filter(f => (!faqTag || (f.tags || []).includes(faqTag)) && q.every(w => (f.if + ' ' + f.then + ' ' + (f.tags || []).join(' ')).toLowerCase().includes(w)));
-  $('#faq').innerHTML = list.length ? list.map(f => `<div class="q"><h4>${esc(f.if.replace(/^My /, 'my '))}...</h4><div>${esc(f.then)}</div></div>`).join('') : '<p class="muted">Nothing here yet. Email Kramer; he answers within 48 hours.</p>';
+  $('#faq').innerHTML = list.length ? list.map(f => `<div class="q"><h3 class="h4">${esc(f.if.replace(/^My /, 'my '))}...</h3><div>${esc(f.then)}</div></div>`).join('') : '<p class="muted">Nothing here yet. Email Kramer; he answers within 48 hours.</p>';
 }
 $('#faqq').oninput = drawFaq;
 $('#faqtags').onclick = e => { const b = e.target.closest('button'); if (!b) return; faqTag = b.dataset.t; $$('#faqtags .chip').forEach(c => c.classList.toggle('on', c === b)); drawFaq(); };
@@ -650,11 +652,11 @@ for (const sp of S.spotlights || []) {
       const put = v.m * N, max = Math.max(bal, 1), X = y => 34 + y / Math.max(v.y, 1) * 376, Y = n => 200 - n / max * 180;
       $('#' + id + '-sum').innerHTML = `<div class="kicker">After ${v.y} years</div><div style="font:600 40px var(--display);color:${col}">${money(bal)}</div><div class="muted">You put in ${money(put)}. Growth added ${money(bal - put)}.</div>`;
       $('#' + id + '-svg').innerHTML = `<line x1="34" y1="200" x2="410" y2="200" stroke="#e4d9c6"/>`
-        + `<path d="M${pts.map(p => X(p[0]) + ' ' + Y(p[2])).join(' L')}" fill="none" stroke="#8a8076" stroke-width="2" stroke-dasharray="5 4"/>`
+        + `<path d="M${pts.map(p => X(p[0]) + ' ' + Y(p[2])).join(' L')}" fill="none" stroke="#736a62" stroke-width="2" stroke-dasharray="5 4"/>`
         + `<path d="M${pts.map(p => X(p[0]) + ' ' + Y(p[1])).join(' L')} L${X(v.y)} 200 L34 200Z" fill="${col}" opacity=".18"/>`
         + `<path d="M${pts.map(p => X(p[0]) + ' ' + Y(p[1])).join(' L')}" fill="none" stroke="${col}" stroke-width="3"/>`
         + `<text x="36" y="216" font-size="11" fill="#6b6259">now</text><text x="408" y="216" font-size="11" fill="#6b6259" text-anchor="end">${v.y} years</text>`
-        + `<text x="40" y="18" font-size="12" fill="${col}">with growth</text><text x="40" y="34" font-size="12" fill="#8a8076">what you put in</text>`;
+        + `<text x="40" y="18" font-size="12" fill="${col}">with growth</text><text x="40" y="34" font-size="12" fill="#736a62">what you put in</text>`;
     };
     ins.forEach(i => i.oninput = draw); draw();
   }
@@ -664,7 +666,7 @@ for (const sp of S.spotlights || []) {
     const save = () => { localStorage.setItem(KEY, JSON.stringify(st)); };
     const draw = () => {
       end.value = st.end;
-      list.innerHTML = st.goals.map((g, i) => `<div class="bwrow" data-i="${i}"><input data-f="0" placeholder="A goal" value="${esc(g[0])}"><span class="arrow" style="color:${col}">what has to be true?</span><input data-f="1" placeholder="A step you can take" value="${esc(g[1])}"><button class="x" title="Remove">×</button></div>`).join('');
+      list.innerHTML = st.goals.map((g, i) => `<div class="bwrow" data-i="${i}"><input data-f="0" aria-label="A goal" placeholder="A goal" value="${esc(g[0])}"><span class="arrow" style="color:${col}">what has to be true?</span><input data-f="1" placeholder="A step you can take" value="${esc(g[1])}"><button class="x" title="Remove">×</button></div>`).join('');
     };
     end.oninput = () => { st.end = end.value; save(); };
     list.oninput = e => { const row = e.target.closest('.bwrow'); if (!row) return; st.goals[+row.dataset.i][+e.target.dataset.f] = e.target.value; save(); };
@@ -721,7 +723,7 @@ function drawCloud() {
   const scale = Math.min(W / 760, 1.3);
   const seedSave = cloudSeed; placed = [];
   const sorted = [...words].sort((a, b) => b.weight - a.weight);
-  const pal = ['#2b2622', '#6b6259', '#a0673d', '#2f6f8f', '#6f9466'];
+  const pal = ['#2b2622', '#6b6259', '#935f38', '#2f6f8f', '#56734f'];
   for (const w of sorted) {
     const size = (16 + (w.weight - min) / Math.max(1, max - min) * (cloudMode === 'pinned' ? 56 : 62)) * scale;
     ctx.font = `600 ${size}px Iowan Old Style, Palatino, Georgia, serif`;
